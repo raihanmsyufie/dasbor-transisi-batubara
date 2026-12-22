@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor Simulasi Transisi Daerah</title>
+<meta name="description" content="Hitung pendapatan kabupaten/kota yang hilang ketika dana bagi hasil mineral dan batu bara turun.">
+<style>
+@font-face{font-family:"Golos Text";font-weight:400;src:url(font/golos-text-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Golos Text";font-weight:600;src:url(font/golos-text-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Golos Text";font-weight:700;src:url(font/golos-text-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{--sf:#fff;--sf2:#dfe4e9;--lembut:#f2f5f8;--ink:#1d2530;--mu:#545c68;--ac:#2c5877;--turun:#a8432c;--hl:#f7e3a3;
+--p0:#eceff2;--p1:#c6dbef;--p2:#6baed6;--p3:#2171b5;--p4:#08306b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sf);color:var(--ink);font:400 16px/1.55 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums}
+main{max-width:1160px;margin:0 auto;padding:36px 24px 48px}
+h1,h2,h3{text-align:center;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:34px;font-weight:700}
+h2{font-size:24px;font-weight:600}
+h3{font-size:18px;font-weight:600}
+p{margin:0;text-wrap:pretty}
+.pengantar{max-width:760px;margin:12px auto 0;text-align:center;color:var(--mu)}
+.angka{display:grid;grid-template-columns:repeat(4,1fr);margin:28px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink);border-bottom:1px solid var(--sf2)}
+.angka li{text-wrap:balance;padding:12px 14px;text-align:center;font-size:15px;line-height:1.4;color:var(--mu)}
+.angka li+li{border-left:1px solid var(--sf2)}
+.angka b{color:var(--ink);font-weight:700}
+section{margin-top:44px}
+.atur{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin-top:18px}
+.atur label{font-weight:600}
+input[type=range]{flex:0 1 300px;min-width:200px;height:44px;accent-color:var(--ac)}
+output{font-weight:700;font-size:20px;min-width:62px;color:var(--ac)}
+button{font:600 15px "Golos Text",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ac);background:var(--sf);color:var(--ac);cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,path:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.kalimat{max-width:860px;margin:16px auto 0;text-align:center;font-size:19px;line-height:1.5}
+.mark{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 92%/100% 50%;font-weight:700;padding:0 .14em}
+@media (prefers-reduced-motion:no-preference){.mark.jalan{animation:sapu .7s cubic-bezier(.16,1,.3,1)}@keyframes sapu{from{background-size:0 50%}}}
+.dua{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:28px;margin-top:22px;align-items:start}
+.tombol{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.tombol button{min-height:44px;font-size:14px;padding:0 12px}
+.peta{border:1px solid var(--sf2);background:#fbfcfd}
+.peta svg{display:block;width:100%;height:auto}
+.peta path{stroke:#fff;stroke-width:.3;cursor:pointer;transition:fill .35s}
+.peta path.pilih{stroke:var(--ink);stroke-width:1.3}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mu)}
+.legenda i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid #cfd6dc}
+.profil input{width:100%;height:44px;border:1px solid #aab4bd;border-radius:6px;padding:0 12px;font:400 16px "Golos Text",system-ui,sans-serif;color:var(--ink);margin:6px 0 16px}
+.profil label{font-weight:600;font-size:15px}
+.profil h3+p{text-align:center;color:var(--mu);font-size:15px;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px;font-weight:600;text-align:center;line-height:1.3}
+td{border-bottom:1px solid var(--sf2);padding:7px 8px;text-align:center}
+td:first-child,th[scope=row]{text-align:left;font-weight:400}
+.profil table{margin-top:12px}
+.profil td{text-align:right;font-weight:600;padding-right:0;text-wrap:balance}
+.profil tr:first-child>*{border-top:2px solid var(--ink)}
+.profil th{border-bottom:1px solid var(--sf2);padding:7px 0}
+.link{all:unset;cursor:pointer;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+.link:focus-visible{outline:3px solid var(--hl)}
+.gulir{overflow-x:auto;margin-top:16px}
+.baca{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px;margin-top:18px}
+.baca h3{text-align:left;margin-bottom:6px}
+.baca p+p{margin-top:10px}
+@media (max-width:860px){main{padding:24px 16px 40px}h1{font-size:27px}h2{font-size:21px}.angka{grid-template-columns:1fr 1fr}.angka li:nth-child(3){border-left:0}.angka li:nth-child(n+3){border-top:1px solid var(--sf2)}.dua,.baca{grid-template-columns:minmax(0,1fr)}.kalimat{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Dasbor Simulasi Transisi Daerah</h1>
+<p class="pengantar">Berapa pendapatan kabupaten/kota yang hilang ketika dana bagi hasil mineral dan batu bara turun? Dana bagi hasil adalah bagian penerimaan negara dari tambang yang dibagikan ke daerah, termasuk ke daerah yang tidak memiliki tambang.</p>
+<ul class="angka">
+<li><b>75</b> kabupaten/kota bergantung pada batu bara</li>
+<li><b>25</b> di antaranya tidak memiliki tambang</li>
+<li><b>Kutai Timur</b> menjadi daerah paling rentan</li>
+<li><b>16</b> daerah perlu didampingi lebih dulu</li>
+</ul>
+</header>
+
+<section aria-labelledby="j1">
+<h2 id="j1">Simulasi penurunan dana bagi hasil</h2>
+<div class="atur">
+<label for="geser">Besar penurunan</label>
+<input id="geser" type="range" min="0" max="100" step="5" value="50">
+<output id="nilai" for="geser">50%</output>
+<button id="nyata" type="button" aria-pressed="false">Pakai alokasi 2026</button>
+</div>
+<p class="kalimat" id="kalimat" aria-live="polite"></p>
+<div class="dua">
+<div>
+<div class="tombol" id="lapis"></div>
+<div class="peta"><svg id="peta" viewBox="0 0 940 360" role="group" aria-label="Peta kabupaten/kota di Indonesia"></svg></div>
+<ul class="legenda" id="legenda"></ul>
+<div class="tombol" id="cakup" style="margin:12px 0 0"></div>
+</div>
+<div class="profil">
+<label for="cari">Cari kabupaten/kota</label>
+<input id="cari" list="daftar" placeholder="Misalnya Kota Bontang" autocomplete="off">
+<datalist id="daftar"></datalist>
+<h3 id="pn"></h3><p id="pp"></p>
+<table><tbody id="pt"></tbody></table>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="j2">
+<h2 id="j2">Sepuluh daerah dengan kehilangan terbesar</h2>
+<div class="gulir"><table><thead><tr><th>Kabupaten/kota</th><th>Provinsi</th><th>Memiliki tambang</th><th>Pendapatan yang hilang (%)</th><th>Pendapatan yang hilang (miliar rupiah)</th></tr></thead><tbody id="t10"></tbody></table></div>
+</section>
+
+<section aria-labelledby="j3">
+<h2 id="j3">Daerah yang perlu didampingi lebih dulu</h2>
+<p class="pengantar">Enam belas daerah ini memiliki ketergantungan pada batu bara di atas nilai tengah dan kemampuan beradaptasi di bawah nilai tengah.</p>
+<div class="gulir"><table><thead><tr><th>Kabupaten/kota</th><th>Provinsi</th><th>Memiliki tambang</th><th>Dana bagi hasil dalam pendapatan (%)</th><th>Penduduk miskin (%)</th></tr></thead><tbody id="t16"></tbody></table></div>
+</section>
+
+<section aria-labelledby="j4">
+<h2 id="j4">Cara membaca dan sumber data</h2>
+<div class="baca">
+<div><h3>Tingkat kerentanan</h3>
+<p>Kerentanan tinggi berarti daerah sangat bergantung pada batu bara dan kemampuan beradaptasinya rendah. Ketergantungan dilihat dari nilai produksi batu bara, dana bagi hasil, dan pekerja tambang. Kemampuan beradaptasi dilihat dari pembangunan manusia, pengangguran, keragaman usaha, PDRB per kapita di luar tambang, dan pendapatan asli daerah.</p>
+<p>Kedua nilai berada di antara 0 dan 1.</p></div>
+<div><h3>Pendapatan yang hilang</h3>
+<p>Besar penurunan dikali dana bagi hasil 2025, dibagi pendapatan daerah 2025. Pilihan alokasi 2026 memakai selisih dana bagi hasil 2025 dan alokasi 2026 di tiap daerah.</p>
+<p>Penurunan 2026 dipengaruhi kebijakan anggaran pemerintah pusat, bukan hanya produksi batu bara.</p></div>
+<div><h3>Sumber data</h3>
+<p>Badan Pusat Statistik (2025 dan 2026), Portal Data SIKD Direktorat Jenderal Perimbangan Keuangan (2025 dan 2026), Global Energy Monitor, dan Badan Informasi Geospasial.</p></div>
+<div><h3>Keterbatasan</h3>
+<p>Produksi dan pekerja tambang sebagian merupakan perkiraan Global Energy Monitor. Dana bagi hasil tidak dipisah antara mineral dan batu bara, sehingga hanya dihitung di provinsi penghasil batu bara.</p></div>
+</div>
+</section>
+</main>
+<script src="data.js"></script>
+<script>
+const $=q=>document.getElementById(q), NS="http://www.w3.org/2000/svg";
+const id1=(x,k=1)=>x.toLocaleString("id-ID",{minimumFractionDigits:k,maximumFractionDigits:k});
+const KELAS=["Tidak bergantung","Rentan rendah","Rentan sedang","Rentan tinggi"];
+const KEL=["Tanpa pola yang jelas","Rentan, dikelilingi daerah rentan","Tidak rentan, dikelilingi daerah rentan","Tidak rentan, dikelilingi daerah tidak rentan"];
+const LAPIS={hilang:"Pendapatan yang hilang",kelas:"Tingkat kerentanan",kelompok:"Kelompok daerah rentan"};
+let s=50, nyata=false, lapis="hilang", cakup="id", pilih=DATA.find(x=>x.n==="Kota Bontang");
+const rugi=x=>nyata?x.d5-x.d6:s/100*x.d5, persen=x=>x.y?100*rugi(x)/x.y:0;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const P=[0,1,2,3,4].map(i=>css("--p"+i));
+const warnaHilang=v=>v>=20?P[4]:v>=10?P[3]:v>=5?P[2]:v>0.05?P[1]:P[0];
+const warna=x=>lapis==="hilang"?warnaHilang(persen(x)):lapis==="kelas"?[P[0],P[1],"#4292c6",P[4]][x.c]:["#ececec","#b2182b","#f4a582","#2166ac"][x.l];
+const svg=$("peta");
+DATA.forEach(x=>{ if(!x.g) return; const p=document.createElementNS(NS,"path"); p.setAttribute("d",x.g); const t=document.createElementNS(NS,"title"); p.append(t); p.onclick=()=>buka(x); x.el=p; x.tt=t; svg.append(p); });
+function tombol(wadah,isi,aktif,aksi){ $(wadah).replaceChildren(...Object.entries(isi).map(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=v;b.setAttribute("aria-pressed",k===aktif());b.onclick=()=>{aksi(k);tombol(wadah,isi,aktif,aksi)};return b})); }
+function legenda(){ let a;
+ if(lapis==="hilang"){const h=[0,0,0,0,0];DATA.forEach(x=>{const v=persen(x);h[v>=20?4:v>=10?3:v>=5?2:v>0.05?1:0]++});a=["Tidak ada","Di bawah 5%","5% sampai 10%","10% sampai 20%","20% ke atas"].map((t,i)=>[P[i],t,h[i]]);}
+ else if(lapis==="kelas") a=[3,2,1,0].map(i=>[[P[0],P[1],"#4292c6",P[4]][i],KELAS[i],DATA.filter(x=>x.c===i).length]);
+ else a=[1,2,3,0].map(i=>[["#ececec","#b2182b","#f4a582","#2166ac"][i],KEL[i],DATA.filter(x=>x.l===i).length]);
+ $("legenda").innerHTML=a.map(([w,t,n])=>`<li><i style="background:${w}"></i>${t} (${n})</li>`).join(""); }
+function gambar(){ DATA.forEach(x=>{ if(x.el){ x.el.style.fill=warna(x); x.tt.textContent=`${x.n}, ${lapis==="hilang"?"hilang "+id1(persen(x))+"%":lapis==="kelas"?KELAS[x.c]:KEL[x.l]}`; }}); legenda(); }
+function buka(x){ if(pilih&&pilih.el) pilih.el.classList.remove("pilih"); pilih=x; if(x.el){x.el.classList.add("pilih"); svg.append(x.el);} profil(); }
+function profil(){ const x=pilih; $("pn").textContent=x.n; $("pp").textContent=x.p;
+ const b=[["Tingkat kerentanan",x.r?`${KELAS[x.c]}, peringkat ${x.r}`:KELAS[x.c]],["Memiliki tambang",x.t?"Ya":"Tidak"],
+ ["Dana bagi hasil 2025",x.d5?`Rp${id1(x.d5,0)} miliar`:"Tidak dihitung"],["Porsi dalam pendapatan",x.d5&&x.y?id1(100*x.d5/x.y)+"%":"0%"],
+ ["Pendapatan yang hilang",id1(persen(x))+"%"],["Ketergantungan",id1(x.E,3)],["Kemampuan beradaptasi",id1(x.A,3)],["Penduduk miskin",x.m==null?"Tidak tersedia":id1(x.m,2)+"%"],["Perlu didampingi lebih dulu",x.q?"Ya":"Tidak"]];
+ $("pt").innerHTML=b.map(([a,c])=>`<tr><th scope="row">${a}</th><td>${c}</td></tr>`).join(""); }
+const tautan=x=>`<button class="link" type="button" data-k="${x.k}">${x.n}</button>`;
+function hitung(){ const n10=DATA.filter(x=>persen(x)>=10), tot=DATA.reduce((a,x)=>a+rugi(x),0)/1000, tt=n10.filter(x=>!x.t).length;
+ const awal=nyata?"Dengan alokasi 2026,":`Bila dana bagi hasil turun ${s}%,`;
+ $("kalimat").innerHTML=n10.length?`${awal} <span class="mark jalan">${n10.length} kabupaten/kota</span> kehilangan sedikitnya 10% pendapatannya${tt?`, dan ${tt} di antaranya tidak memiliki tambang`:""}. Total yang hilang Rp${id1(tot)} triliun.`:`${awal} belum ada kabupaten/kota yang kehilangan sedikitnya 10% pendapatannya. Total yang hilang Rp${id1(tot)} triliun.`;
+ $("nilai").textContent=nyata?"2026":s+"%"; $("nyata").setAttribute("aria-pressed",nyata);
+ $("t10").innerHTML=[...DATA].sort((a,b)=>persen(b)-persen(a)).slice(0,10).map(x=>`<tr><td>${tautan(x)}</td><td>${x.p}</td><td>${x.t?"Ya":"Tidak"}</td><td>${id1(persen(x))}</td><td>${id1(rugi(x),0)}</td></tr>`).join("");
+ gambar(); profil(); }
+$("t16").innerHTML=DATA.filter(x=>x.q).sort((a,b)=>b.V-a.V).map(x=>`<tr><td>${tautan(x)}</td><td>${x.p}</td><td>${x.t?"Ya":"Tidak"}</td><td>${id1(100*x.d5/x.y)}</td><td>${id1(x.m,2)}</td></tr>`).join("");
+$("daftar").innerHTML=DATA.map(x=>`<option value="${x.n}">${x.p}</option>`).join("");
+$("geser").oninput=e=>{s=+e.target.value;nyata=false;hitung()};
+$("nyata").onclick=()=>{nyata=!nyata;hitung()};
+$("cari").oninput=e=>{const q=e.target.value.trim().toLowerCase(); const x=DATA.find(d=>d.n.toLowerCase()===q)||DATA.find(d=>q.length>3&&d.n.toLowerCase().replace(/^(kabupaten|kota) /,"")===q); if(x) buka(x)};
+document.addEventListener("click",e=>{const b=e.target.closest(".link"); if(b){buka(DATA.find(x=>x.k===b.dataset.k)); $("j1").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+tombol("lapis",LAPIS,()=>lapis,k=>{lapis=k;gambar()});
+tombol("cakup",{id:"Seluruh Indonesia",kal:"Sumatra dan Kalimantan"},()=>cakup,k=>{cakup=k;svg.setAttribute("viewBox",k==="id"?"0 0 940 360":"20 20 510 330")});
+hitung(); buka(pilih);
+</script>
+</body>
+</html>
